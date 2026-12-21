@@ -1,0 +1,65 @@
+<resources>
+    <string name="meds">Лекарства</string>
+    <string name="visits">Приёмы врача</string>
+    <string name="settings">Настройки</string>
+    <string name="active">Активные</string>
+    <string name="done">Завершённые</string>
+    <string name="upcoming">Предстоящие</string>
+    <string name="history">История</string>
+    <string name="today">Сегодня</string>
+    <string name="previous_period">Назад на неделю</string>
+    <string name="next_period">Вперёд на неделю</string>
+    <string name="previous_month">Предыдущий месяц</string>
+    <string name="next_month">Следующий месяц</string>
+    <string name="expand">Развернуть месяц</string>
+    <string name="collapse">Свернуть месяц</string>
+    <string name="no_intakes">В журнале пока пусто</string>
+    <string name="journal_hint">Здесь будут приёмы лекарств и визиты к врачу на выбранный день.</string>
+    <string name="no_meds">Нет активных курсов</string>
+    <string name="meds_hint">Здесь будут лекарства, которые вы принимаете сейчас.</string>
+    <string name="no_done">Нет завершённых курсов</string>
+    <string name="done_hint">Здесь сохранится история приёма лекарств.</string>
+    <string name="no_visit">Нет предстоящих визитов</string>
+    <string name="visit_hint">Здесь будут даты и время ближайших приёмов врача.</string>
+    <string name="no_history">История визитов пуста</string>
+    <string name="history_hint">Здесь будут прошедшие визиты и назначения врача.</string>
+    <string name="profile">Аккаунт</string>
+    <string name="stats">Статистика</string>
+    <string name="no_stats">Пока нет отметок</string>
+    <string name="stats_hint">Здесь появится статистика принятых и пропущенных приёмов.</string>
+    <string name="version">Медкарта  ·  %1$s</string>
+    <string name="exit_title">Выйти из аккаунта?</string>
+    <string name="exit_note">Чтобы снова открыть журнал, понадобится ввести логин и пароль.</string>
+    <string name="exit_yes">Выйти</string>
+    <string name="cancel">Отмена</string>
+    <style name="PageTitle">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:textSize">28sp</item>
+        <item name="android:textColor">#F5F7FA</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:paddingHorizontal">20dp</item>
+        <item name="android:paddingVertical">18dp</item>
+    </style>
+    <style name="Row">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:minHeight">64dp</item>
+        <item name="android:paddingHorizontal">16dp</item>
+        <item name="android:paddingVertical">12dp</item>
+        <item name="android:gravity">center_vertical</item>
+        <item name="android:drawablePadding">16dp</item>
+        <item name="android:textColor">#EEF0F6</item>
+        <item name="android:textSize">17sp</item>
+        <item name="android:foreground">?android:attr/selectableItemBackground</item>
+    </style>
+    <style name="Choice">
+        <item name="android:layout_width">0dp</item>
+        <item name="android:layout_weight">1</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:minHeight">48dp</item>
+        <item name="android:gravity">center</item>
+        <item name="android:textSize">14sp</item>
+        <item name="android:fontFamily">sans-serif-medium</item>
+    </style>
+</resources>

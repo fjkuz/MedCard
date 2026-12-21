@@ -1,0 +1,30 @@
+plugins { id 'com.android.application' }
+def cloud = providers.gradleProperty("MEDCARD_API").orNull
+if (cloud && !(cloud ==~ /https:\/\/[a-zA-Z0-9.-]+/)) throw new GradleException("Use HTTPS without trailing slash")
+android {
+    namespace 'ru.practice.medcard'
+    compileSdk 36
+    defaultConfig {
+        applicationId 'ru.practice.medcard'
+        minSdk 26
+        targetSdk 36
+        testInstrumentationRunner 'ru.practice.medcard.NavigationTest'
+        versionCode 9
+        versionName '0.8'
+    }
+    buildFeatures { buildConfig true }
+    buildTypes {
+        debug { buildConfigField 'String', 'API', groovy.json.JsonOutput.toJson(cloud ?: "https://medcard-server.onrender.com") }
+        release { buildConfigField 'String', 'API', groovy.json.JsonOutput.toJson(cloud ?: "https://medcard-server.onrender.com") }
+    }
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+}
+dependencies {
+    implementation 'androidx.fragment:fragment:1.5.4'
+    implementation 'androidx.activity:activity:1.9.2'
+    implementation platform('org.jetbrains.kotlin:kotlin-bom:1.8.22')
+}
+if (System.getenv("LOCALAPPDATA")) layout.buildDirectory.set(file(System.getenv("LOCALAPPDATA") + "/MedCardDev/build/android"))

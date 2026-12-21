@@ -1,0 +1,23 @@
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android" android:layout_width="match_parent" android:layout_height="match_parent" android:fillViewport="true">
+<LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical">
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:paddingHorizontal="12dp" android:gravity="center_vertical" android:layout_marginTop="8dp">
+        <TextView android:id="@+id/month" style="@style/Choice" android:textColor="#F5F6F9" android:textSize="21sp"
+            android:gravity="center_vertical" android:paddingStart="8dp" android:paddingEnd="0dp" android:textStyle="bold"/>
+        <ImageButton android:id="@+id/previous" android:layout_width="48dp" android:layout_height="48dp"
+            android:contentDescription="@string/previous_period" android:src="@drawable/ic_prev" android:background="?android:attr/selectableItemBackgroundBorderless"/>
+        <ImageButton android:id="@+id/next" android:layout_width="48dp" android:layout_height="48dp"
+            android:contentDescription="@string/next_period" android:src="@drawable/ic_next" android:background="?android:attr/selectableItemBackgroundBorderless"/>
+    </LinearLayout>
+    <LinearLayout android:id="@+id/calendar" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:paddingHorizontal="8dp" android:layout_marginBottom="12dp"/>
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_weight="1" android:orientation="vertical" android:background="@drawable/surface">
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:paddingHorizontal="20dp" android:layout_marginTop="15dp" android:gravity="center_vertical">
+            <TextView android:id="@+id/dayTitle" style="@style/Choice" android:textStyle="bold" android:textSize="20sp" android:gravity="center_vertical" android:textColor="#ECF1F8"/>
+
+        </LinearLayout>
+        <include layout="@layout/record_rows"/>
+        <include android:id="@+id/placeholder" layout="@layout/empty_state"/>
+    </LinearLayout>
+</LinearLayout>
+</ScrollView>
+
+

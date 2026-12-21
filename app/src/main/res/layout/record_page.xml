@@ -1,0 +1,23 @@
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent" android:orientation="vertical">
+    <TextView android:id="@+id/recordBack" style="@style/Row" android:drawableStart="@drawable/ic_prev"
+        android:text="@string/record_back" android:textColor="#ED3551" android:minHeight="48dp"/>
+
+    <ScrollView
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        tools:ignore="SpeakableTextPresentCheck">
+
+        <LinearLayout
+            android:id="@+id/content"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:importantForAccessibility="no"
+            android:orientation="vertical"
+            android:paddingHorizontal="18dp"
+            android:paddingBottom="32dp" />
+    </ScrollView>
+</LinearLayout>

@@ -1,0 +1,9 @@
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" android:layout_width="match_parent" android:layout_height="match_parent"
+    android:orientation="vertical" android:fitsSystemWindows="true">
+    <ProgressBar android:id="@+id/cardProgress" style="?android:attr/progressBarStyleHorizontal" android:layout_width="match_parent" android:layout_height="5dp" android:indeterminate="true" android:indeterminateTint="#33B9BB" android:visibility="gone"/>
+    <FrameLayout android:id="@+id/page" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1"/>
+    <View android:layout_width="match_parent" android:layout_height="1dp" android:background="#272B32"/>
+    <LinearLayout android:id="@+id/navigation" android:orientation="horizontal" android:layout_width="match_parent" android:layout_height="wrap_content" android:background="#000000"
+        android:paddingHorizontal="10dp" android:paddingVertical="10dp" android:gravity="center_vertical"/>
+</LinearLayout>
+

@@ -1,0 +1,10 @@
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android" android:layout_width="match_parent" android:layout_height="match_parent" android:fillViewport="true">
+<LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical">
+    <TextView android:id="@+id/back" style="@style/Row" android:text="@string/settings" android:drawableStart="@drawable/ic_prev" android:textColor="#ED3551"/>
+    <TextView android:id="@+id/detailTitle" style="@style/PageTitle"/>
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_weight="1" android:orientation="vertical" android:background="@drawable/surface">
+
+        <include layout="@layout/empty_state"/>
+    </LinearLayout>
+</LinearLayout>
+</ScrollView>

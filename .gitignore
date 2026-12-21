@@ -1,0 +1,11 @@
+.gradle/
+.idea/
+local.properties
+build/
+*.db*
+*.sqlite*
+__pycache__/
+*.jks
+*.apk
+*.log
+

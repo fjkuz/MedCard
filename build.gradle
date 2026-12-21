@@ -1,0 +1,5 @@
+buildscript {
+    configurations.classpath.resolutionStrategy.force 'org.jetbrains.kotlin:kotlin-reflect:2.0.21'
+    repositories { google(); mavenCentral() }
+    dependencies { classpath 'com.android.tools.build:gradle:9.5.3' }
+}

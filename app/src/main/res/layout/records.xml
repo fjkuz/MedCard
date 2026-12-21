@@ -1,0 +1,15 @@
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android" android:layout_width="match_parent" android:layout_height="match_parent" android:fillViewport="true">
+<LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical">
+    <TextView android:id="@+id/listTitle" style="@style/PageTitle"/>
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_weight="1" android:orientation="vertical" android:background="@drawable/surface">
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:padding="4dp" android:layout_margin="16dp" android:background="@drawable/segment">
+            <TextView android:id="@+id/allMeds" style="@style/Choice" android:text="@string/all_meds" android:visibility="gone"/>
+            <TextView android:id="@+id/first" style="@style/Choice"/>
+            <TextView android:id="@+id/second" style="@style/Choice"/>
+        </LinearLayout>
+        <include layout="@layout/record_rows"/>
+        <include android:id="@+id/placeholder" layout="@layout/empty_state"/>
+    </LinearLayout>
+</LinearLayout>
+</ScrollView>
+

@@ -1,0 +1,8 @@
+<resources>
+    <string name="review_title">Пропущенные приёмы</string>
+    <string name="review_count">Без отметки · %1$d</string>
+    <string name="review_note">Удалось принять лекарство в указанное время? Уточните запись в журнале.</string>
+    <string name="review_taken">Отметить как принятое</string>
+    <string name="review_skip">Подтвердить пропуск</string>
+    <string name="review_later">Вернуться в журнал</string>
+</resources>

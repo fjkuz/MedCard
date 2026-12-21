@@ -1,0 +1,32 @@
+<resources>
+    <string name="courses">Курсы</string>
+    <string name="new_course">Новый курс</string>
+    <string name="course_card">Карточка курса</string>
+    <string name="open_course">Открыть курс</string>
+    <string name="course_empty">Курсов пока нет</string>
+    <string name="course_hint">Нажмите «+», чтобы выбрать лекарство и составить расписание</string>
+    <string name="course_next">Далее</string>
+    <string name="course_prev">Назад</string>
+    <string name="course_save">Сохранить курс</string>
+    <string name="course_finish">Завершить курс</string>
+    <string name="course_finished">Будущие приёмы и напоминания будут отменены. История останется.</string>
+    <string name="course_remove">Курс, все его отметки и напоминания будут удалены. Лекарство останется в списке.</string>
+    <string name="course_units">Новый тип не подходит для единиц измерения в курсах этого лекарства.</string>
+    <string name="course_search">Название лекарства</string>
+    <string name="course_order">Сначала ранние курсы</string>
+    <string name="course_time">Добавить время</string>
+    <string name="course_times_error">Выберите другое время. Такое уже есть.</string>
+    <string name="course_period">Дни приёма</string>
+    <string name="course_start">Начало</string>
+    <string name="course_end">Окончание</string>
+    <string name="course_last">Последний день</string>
+    <string name="course_gap">Интервал в днях</string>
+    <string name="course_days">Количество дней</string>
+    <string name="course_stock">Начальный запас</string>
+    <string name="course_error">Проверьте даты, дни приёма и количество. Запаса должно хватать хотя бы на одну дозу.</string>
+    <string-array name="course_steps"><item>Средство и доза</item><item>Время приёма</item><item>Период курса</item></string-array>
+    <string-array name="course_frequency"><item>Каждый день</item><item>Каждые N дней</item><item>Дни недели</item></string-array>
+    <string-array name="course_duration"><item>По дате</item><item>Количество дней</item><item>Запас лекарства</item><item>Бессрочно</item></string-array>
+    <string name="course_option">%1$s　·　%2$s　›</string>
+    <string name="course_clock">Приём %1$d　 ·　%2$s　›</string>
+</resources>
