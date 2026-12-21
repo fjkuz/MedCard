@@ -1,9 +1,13 @@
 # Снимки для обеих конфигураций находятся в каталогах api36 и api37.
 
 S-01   login.png
+
 S-02   register.png
+
 S-03   journal-data.png
+
 S-04   intake.png
+
 S-05   review.png
 S-06   meds.png
 S-07   medicine-card.png
