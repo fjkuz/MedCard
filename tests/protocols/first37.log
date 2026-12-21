@@ -1,0 +1,8 @@
+INSTRUMENTATION_RESULT: failure=java.lang.AssertionError: load/save 0
+	at ru.practice.medcard.NavigationTest.check(NavigationTest.java:35)
+	at ru.practice.medcard.NavigationTest.settle(NavigationTest.java:105)
+	at ru.practice.medcard.NavigationTest.exerciseRecords(NavigationTest.java:193)
+	at ru.practice.medcard.NavigationTest.onStart(NavigationTest.java:358)
+	at android.app.Instrumentation$InstrumentationThread.run(Instrumentation.java:2637)
+
+INSTRUMENTATION_CODE: 0

@@ -1,0 +1,2 @@
+﻿MedCard/app/src/main/res/font/myfont.ttf
+Prosto One / Regular

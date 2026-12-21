@@ -1,0 +1,17 @@
+2026-12-20 18:09:41.581 MSK [11964] LOG:  starting PostgreSQL 17.6 on x86_64-windows, compiled by msvc-19.44.35213, 64-bit
+2026-12-20 18:09:41.581 MSK [11964] LOG:  listening on IPv4 address "127.0.0.1", port 55457
+2026-12-20 18:09:41.646 MSK [20260] LOG:  database system was shut down at 2026-12-20 18:09:39 MSK
+2026-12-20 18:09:41.673 MSK [11964] LOG:  database system is ready to accept connections
+2026-12-20 18:14:41.650 MSK [21588] LOG:  checkpoint starting: time
+2026-12-20 18:14:44.327 MSK [21588] LOG:  checkpoint complete: wrote 27 buffers (0.2%); 0 WAL file(s) added, 0 removed, 0 recycled; write=2.603 s, sync=0.053 s, total=2.678 s; sync files=24, longest=0.004 s, average=0.003 s; distance=36 kB, estimate=36 kB; lsn=0/165FA58, redo lsn=0/165F9C8
+2026-12-20 18:19:41.338 MSK [21588] LOG:  checkpoint starting: time
+2026-12-20 18:19:44.573 MSK [21588] LOG:  checkpoint complete: wrote 30 buffers (0.2%); 0 WAL file(s) added, 0 removed, 0 recycled; write=3.151 s, sync=0.059 s, total=3.236 s; sync files=26, longest=0.005 s, average=0.003 s; distance=63 kB, estimate=63 kB; lsn=0/16728D0, redo lsn=0/166F928
+2026-12-20 18:23:23.357 MSK [27480] LOG:  could not receive data from client: An existing connection was forcibly closed by the remote host.
+	
+2026-12-20 18:23:23.465 MSK [11964] LOG:  received fast shutdown request
+2026-12-20 18:23:23.470 MSK [11964] LOG:  aborting any active transactions
+2026-12-20 18:23:23.476 MSK [11964] LOG:  background worker "logical replication launcher" (PID 8388) exited with exit code 1
+2026-12-20 18:23:23.478 MSK [21588] LOG:  shutting down
+2026-12-20 18:23:23.481 MSK [21588] LOG:  checkpoint starting: shutdown immediate
+2026-12-20 18:23:23.559 MSK [21588] LOG:  checkpoint complete: wrote 27 buffers (0.2%); 0 WAL file(s) added, 0 removed, 0 recycled; write=0.011 s, sync=0.054 s, total=0.081 s; sync files=26, longest=0.004 s, average=0.003 s; distance=74 kB, estimate=74 kB; lsn=0/16824B0, redo lsn=0/16824B0
+2026-12-20 18:23:23.580 MSK [11964] LOG:  database system is shut down

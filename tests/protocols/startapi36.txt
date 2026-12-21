@@ -1,0 +1,8 @@
+Stopping: ru.practice.medcard.qa
+Starting: Intent { cmp=ru.practice.medcard.qa/ru.practice.medcard.MainActivity }
+Status: ok
+LaunchState: COLD
+Activity: ru.practice.medcard.qa/ru.practice.medcard.MainActivity
+TotalTime: 3573
+WaitTime: 3659
+Complete

@@ -1,0 +1,68 @@
+/auth/register  201 OK
+/auth/register  201 OK
+/records  401 OK
+/records medicine 400 OK
+/records medicine 200 OK
+/records medicine 404 OK
+/records medicine 200 OK
+/records schedule 200 OK
+/records schedule 200 OK
+/records mark 404 OK
+/records deleteMedicine 409 OK
+/records mark 200 OK
+/records mark 200 OK
+/records visit 200 OK
+/records result 404 OK
+/records visit 200 OK
+/records result 200 OK
+/records deleteVisit 404 OK
+/records  200 OK
+/records  200 OK
+/records deleteVisit 200 OK
+/records cancelIntake 200 OK
+/records cancelIntake 200 OK
+/records deleteMedicine 200 OK
+/auth/register  201 OK
+/records medicine 200 OK
+/records schedule 200 OK
+/records snooze 200 OK
+/records visit 200 OK
+/records move 200 OK
+/records visit 200 OK
+/records link 404 OK
+/records link 200 OK
+/records link 200 OK
+/me/credentials  403 OK
+/me/credentials  204 OK
+/records  401 OK
+/auth/login  200 OK
+/auth/register  201 OK
+/records medicine 200 OK
+/records course 200 OK
+/records course 404 OK
+/records deleteCourse 404 OK
+/records course 400 OK
+/records course 200 OK
+/records course 400 OK
+/records medicine 422 OK
+/records visit 200 OK
+/records courseLink 200 OK
+/records finishCourse 200 OK
+/records course 200 OK
+/records mark 200 OK
+/records mark 200 OK
+/records course 200 OK
+/records?focus=2098-01-03  200 OK
+/records deleteCourse 200 OK
+/records course 200 OK
+/records mark 200 OK
+/records mark 400 OK
+/records course 400 OK
+/records  200 OK
+/auth/register  201 OK
+/records medicine 200 OK
+/records schedule 200 OK
+/records mark 404 OK
+/records mark 200 OK
+/records  200 OK
+/records mark 200 OK

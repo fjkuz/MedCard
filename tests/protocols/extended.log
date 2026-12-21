@@ -1,0 +1,42 @@
+/auth/register  HTTP 400
+/auth/register  HTTP 400
+/auth/register  HTTP 201
+password 7/51/50 PASS
+/auth/register  HTTP 409
+/auth/login  HTTP 401
+/auth/register  HTTP 201
+/me/credentials  HTTP 409
+/me/credentials  HTTP 400
+/me/credentials  HTTP 204
+/auth/login  HTTP 200
+/me/name  HTTP 200
+rename and sign in at length 8 PASS
+/records medicine HTTP 200
+/records schedule HTTP 200
+delta=-14 time=2026-12-20T17:53 status=planned reviewed=False
+14 minutes PASS
+/records snooze HTTP 200
+time=2026-12-20T17:53 postponed=12/20/2026 18:22:37 now=2026-12-20T18:07:37
+snooze 15 minutes PASS
+/records schedule HTTP 200
+delta=-15 time=2026-12-20T17:52 status=missed reviewed=False
+15 minutes PASS
+/records schedule HTTP 200
+delta=60 time=2026-12-20T19:07 status=planned reviewed=False
+/records mark HTTP 404
+/records visit HTTP 400
+/records visit HTTP 200
+/records result HTTP 200
+visit missed PASS
+/records course HTTP 200
+20 intakes 14 to 23 December PASS
+/records deleteVisit HTTP 200
+unlink PASS
+/records finishCourse HTTP 200
+finish history PASS
+retained=13
+/records deleteCourse HTTP 200
+other courses retained PASS
+/records  HTTP 200
+other user empty PASS
+EXTENDED PASS
