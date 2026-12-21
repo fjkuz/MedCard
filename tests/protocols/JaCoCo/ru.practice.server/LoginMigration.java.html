@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="ru"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>LoginMigration.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">JaCoCo Coverage Report</a> &gt; <a href="index.source.html" class="el_package">ru.practice.server</a> &gt; <span class="el_source">LoginMigration.java</span></div><h1>LoginMigration.java</h1><pre class="source lang-java linenums">package ru.practice.server;
+
+import org.springframework.boot.sql.init.dependency.DependsOnDatabaseInitialization;
+import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.stereotype.Component;
+import org.springframework.transaction.support.TransactionTemplate;
+
+/** Замена дублирующего ключа на уникальный login без изменения ID. */
+@Component
+@DependsOnDatabaseInitialization
+final class LoginMigration {
+<span class="fc" id="L12">    LoginMigration(JdbcTemplate db, TransactionTemplate tx) {</span>
+<span class="fc" id="L13">        tx.executeWithoutResult(status -&gt; {</span>
+<span class="fc" id="L14">            db.execute(&quot;LOCK TABLE users IN ACCESS EXCLUSIVE MODE&quot;);</span>
+<span class="fc" id="L15">            db.execute(&quot;ALTER TABLE users ADD COLUMN IF NOT EXISTS name varchar(80)&quot;);</span>
+<span class="fc" id="L16">            db.execute(&quot;CREATE UNIQUE INDEX IF NOT EXISTS users_login_unique ON users(login)&quot;);</span>
+<span class="pc bpc" id="L17" title="1 of 2 branches missed.">            if (Boolean.TRUE.equals(db.queryForObject(&quot;&quot;&quot;</span>
+                SELECT EXISTS(SELECT 1 FROM pg_attribute WHERE attrelid='users'::regclass
+                    AND attname='login_key' AND NOT attisdropped)
+                &quot;&quot;&quot;, Boolean.class))) {
+<span class="nc bnc" id="L21" title="All 2 branches missed.">                if (Boolean.TRUE.equals(db.queryForObject(</span>
+                    &quot;SELECT EXISTS(SELECT 1 FROM users WHERE login IS DISTINCT FROM login_key)&quot;,Boolean.class)))
+<span class="nc" id="L23">                    throw new IllegalStateException(&quot;Conflicting logins, migration cancelled&quot;);</span>
+<span class="nc" id="L24">                db.execute(&quot;ALTER TABLE users DROP COLUMN login_key&quot;);</span>
+            }
+<span class="fc" id="L26">        });</span>
+<span class="fc" id="L27">    }</span>
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.14.202510111229</span></div></body></html>

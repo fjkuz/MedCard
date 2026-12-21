@@ -1,0 +1,232 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="ru"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>RecordsController.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">JaCoCo Coverage Report</a> &gt; <a href="index.source.html" class="el_package">ru.practice.server</a> &gt; <span class="el_source">RecordsController.java</span></div><h1>RecordsController.java</h1><pre class="source lang-java linenums">package ru.practice.server;
+
+import java.math.BigDecimal;
+import java.time.*;
+import java.util.*;
+import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.bind.annotation.*;
+import org.springframework.web.server.ResponseStatusException;
+import static org.springframework.http.HttpStatus.*;
+
+/** Персональная медицинская карта. Владелец всегда определяется по сессии. */
+@RestController
+@RequestMapping(&quot;/records&quot;)
+class RecordsController {
+    private final AuthController auth;
+    private final JdbcTemplate db;
+<span class="fc" id="L18">    private static final ZoneId MOSCOW = ZoneId.of(&quot;Europe/Moscow&quot;);</span>
+
+    private final CourseService courses;
+<span class="fc" id="L21">    RecordsController(AuthController auth, JdbcTemplate db, CourseService courses) {</span>
+<span class="fc" id="L22">        this.courses=courses;</span>
+<span class="fc" id="L23">        this.auth = auth;</span>
+<span class="fc" id="L24">        this.db = db;</span>
+<span class="fc" id="L25">    }</span>
+
+<span class="fc" id="L27">    record Change(String action, Long id, String name, String type, String description,</span>
+                  String specialist, String institution, String reason, String diagnosis,
+                  String note, LocalDateTime time, BigDecimal dose, String unit, String status, Long visitId,
+                  Long medicine, LocalDate start, LocalDate end, String times, String frequency,
+                  Integer gap, String weekdays, String duration, Integer days, BigDecimal stock,LocalDate focus) {}
+
+    @GetMapping
+    @Transactional
+    Map&lt;String,Object&gt; load(@RequestHeader(value=&quot;Authorization&quot;,required=false) String header,
+                            @RequestParam(required=false,name=&quot;focus&quot;) LocalDate focus) {
+<span class="fc" id="L37">        long user=auth.me(header).id();</span>
+<span class="fc" id="L38">        db.queryForObject(&quot;SELECT user_id FROM users WHERE user_id=? FOR UPDATE&quot;,Long.class,user);</span>
+<span class="fc" id="L39">        courses.sync(user,focus);</span>
+<span class="fc" id="L40">        return records(user);</span>
+    }
+
+    @PostMapping
+    @Transactional
+    Map&lt;String,Object&gt; save(@RequestHeader(value=&quot;Authorization&quot;,required=false) String header,
+                            @RequestBody Change c) {
+<span class="fc" id="L47">        long user = auth.me(header).id();</span>
+<span class="fc" id="L48">        db.queryForObject(&quot;SELECT user_id FROM users WHERE user_id=? FOR UPDATE&quot;,Long.class,user);</span>
+<span class="pc bpc" id="L49" title="1 of 2 branches missed.">        if (c.action == null) throw new ResponseStatusException(BAD_REQUEST);</span>
+<span class="pc bpc" id="L50" title="1 of 13 branches missed.">        Long id = switch (c.action) {</span>
+<span class="fc bfc" id="L51" title="All 2 branches covered.">            case &quot;course&quot; -&gt; courses.change(user,c,c.medicine==null?medicine(user,c):c.medicine);</span>
+<span class="fc" id="L52">            case &quot;finishCourse&quot;,&quot;deleteCourse&quot; -&gt; courses.change(user,c,null);</span>
+            case &quot;courseLink&quot; -&gt; {
+<span class="fc" id="L54">                courses.checkVisit(user,c.visitId);</span>
+<span class="fc" id="L55">                changed(db.update(&quot;&quot;&quot;</span>
+                    UPDATE medication_courses SET visit_id=?,instructions=?,prescribed_at=? WHERE course_id=? AND user_id=?
+<span class="pc bpc" id="L57" title="2 of 4 branches missed.">                    &quot;&quot;&quot;,c.visitId,c.visitId==null?null:field(c.note,2000,false),c.visitId==null?null:LocalDate.now(MOSCOW),c.id,user));</span>
+<span class="fc" id="L58">                yield c.id;</span>
+            }
+<span class="fc" id="L60">            case &quot;medicine&quot; -&gt; medicine(user,c);</span>
+            case &quot;snooze&quot; -&gt; {
+<span class="fc" id="L62">                changed(db.update(&quot;&quot;&quot;</span>
+                    UPDATE intake_marks i SET postponed_until=date_trunc('second',now())+interval '15 minutes'
+                    FROM medication_courses c WHERE c.course_id=i.course_id AND c.user_id=? AND i.intake_id=?
+                      AND i.planned_at&lt;=now() AND i.status IS NULL
+<span class="fc" id="L66">                    &quot;&quot;&quot;,user,c.id));</span>
+<span class="fc" id="L67">                yield c.id;</span>
+            }
+            case &quot;link&quot; -&gt; {
+<span class="fc bfc" id="L70" title="All 4 branches covered.">                if(c.visitId!=null &amp;&amp; !Boolean.TRUE.equals(db.queryForObject(</span>
+<span class="fc" id="L71">                    &quot;SELECT EXISTS(SELECT 1 FROM doctor_visits WHERE visit_id=? AND user_id=?)&quot;,Boolean.class,c.visitId,user)))</span>
+<span class="fc" id="L72">                    throw new ResponseStatusException(NOT_FOUND);</span>
+<span class="fc" id="L73">                changed(db.update(&quot;&quot;&quot;</span>
+                    UPDATE medication_courses c SET visit_id=?,instructions=?,prescribed_at=?
+                    FROM intake_marks i WHERE i.course_id=c.course_id AND i.intake_id=? AND c.user_id=?
+<span class="fc bfc" id="L76" title="All 2 branches covered.">                    &quot;&quot;&quot;,c.visitId,c.visitId==null?null:field(c.note,2000,false),</span>
+<span class="fc bfc" id="L77" title="All 2 branches covered.">                    c.visitId==null?null:LocalDate.now(MOSCOW),c.id,user));</span>
+<span class="fc" id="L78">                yield c.id;</span>
+            }
+            case &quot;move&quot; -&gt; {
+<span class="fc" id="L81">                OffsetDateTime target=time(c);</span>
+<span class="pc bpc" id="L82" title="1 of 2 branches missed.">                if(!target.isAfter(OffsetDateTime.now())) throw new ResponseStatusException(BAD_REQUEST);</span>
+<span class="fc" id="L83">                changed(db.update(&quot;&quot;&quot;</span>
+                    UPDATE doctor_visits SET status='moved' WHERE user_id=? AND visit_id=? AND status='planned'
+                      AND visit_datetime&lt;&gt;?
+<span class="fc" id="L86">                    &quot;&quot;&quot;,user,c.id,target));</span>
+<span class="fc" id="L87">                yield db.queryForObject(&quot;&quot;&quot;</span>
+                    INSERT INTO doctor_visits(user_id,visit_datetime,specialist,institution,reason,additional_info,previous_visit_id)
+                    SELECT user_id,?,specialist,institution,reason,additional_info,visit_id FROM doctor_visits
+                    WHERE visit_id=? AND user_id=? RETURNING visit_id
+<span class="fc" id="L91">                    &quot;&quot;&quot;,Long.class,target,c.id,user);</span>
+            }
+<span class="fc" id="L93">            case &quot;visit&quot; -&gt; visit(user,c);</span>
+<span class="fc" id="L94">            case &quot;schedule&quot; -&gt; schedule(user,c);</span>
+<span class="fc" id="L95">            case &quot;mark&quot; -&gt; mark(user,c);</span>
+<span class="fc" id="L96">            case &quot;result&quot; -&gt; result(user,c);</span>
+<span class="fc" id="L97">            case &quot;deleteMedicine&quot;,&quot;deleteVisit&quot;,&quot;cancelIntake&quot; -&gt; remove(user,c);</span>
+<span class="nc" id="L98">            default -&gt; throw new ResponseStatusException(BAD_REQUEST);</span>
+        };
+<span class="fc" id="L100">        courses.sync(user,c.focus);</span>
+<span class="fc" id="L101">        var data = records(user);</span>
+<span class="fc" id="L102">        data.put(&quot;saved&quot;,id);</span>
+<span class="fc" id="L103">        return data;</span>
+    }
+
+    private Map&lt;String,Object&gt; records(long user) {
+<span class="fc" id="L107">        Map&lt;String,Object&gt; data = new HashMap&lt;&gt;();</span>
+<span class="fc" id="L108">        data.put(&quot;courses&quot;,courses.list(user));</span>
+<span class="fc" id="L109">        data.put(&quot;meds&quot;,db.queryForList(&quot;&quot;&quot;</span>
+            SELECT medication_id AS id,name,type,description FROM medications
+            WHERE user_id=? ORDER BY lower(name),medication_id
+<span class="fc" id="L112">            &quot;&quot;&quot;,user));</span>
+<span class="fc" id="L113">        data.put(&quot;visits&quot;,db.queryForList(&quot;&quot;&quot;</span>
+            SELECT visit_id AS id,previous_visit_id AS previous,specialist,institution,reason,diagnosis,additional_info AS note,status,
+             to_char(visit_datetime AT TIME ZONE 'Europe/Moscow','YYYY-MM-DD&quot;T&quot;HH24:MI') AS time
+            FROM doctor_visits WHERE user_id=? ORDER BY visit_datetime
+<span class="fc" id="L117">            &quot;&quot;&quot;,user));</span>
+<span class="fc" id="L118">        data.put(&quot;intakes&quot;,db.queryForList(&quot;&quot;&quot;</span>
+            SELECT i.intake_id AS id,c.course_id AS course,c.medication_id AS medicine,m.name,c.visit_id AS visit,c.instructions,coalesce(i.planned_dose,c.dosage) AS dose,coalesce(i.planned_unit,c.dosage_unit) AS unit,
+             to_char(i.planned_at AT TIME ZONE 'Europe/Moscow','YYYY-MM-DD&quot;T&quot;HH24:MI') AS time,
+             (i.reviewed_at IS NOT NULL) AS reviewed,
+             coalesce(i.status,CASE WHEN now()&gt;=i.planned_at+interval '15 minutes' THEN 'missed' ELSE 'planned' END) AS status,
+             to_char(i.postponed_until AT TIME ZONE 'Europe/Moscow','YYYY-MM-DD&quot;T&quot;HH24:MI:SS') AS postponed
+            FROM intake_marks i JOIN medication_courses c USING(course_id)
+            JOIN medications m ON m.medication_id=c.medication_id AND m.user_id=c.user_id
+            WHERE c.user_id=? ORDER BY i.planned_at
+<span class="fc" id="L127">            &quot;&quot;&quot;,user));</span>
+<span class="fc" id="L128">        return data;</span>
+    }
+
+    private String field(String s,int limit,boolean required) {
+<span class="fc bfc" id="L132" title="All 2 branches covered.">        String value = s == null ? &quot;&quot; : s.strip();</span>
+<span class="pc bpc" id="L133" title="2 of 8 branches missed.">        if (value.length()&gt;limit || (required &amp;&amp; value.isEmpty()) || value.indexOf(0)&gt;=0)</span>
+<span class="fc" id="L134">            throw new ResponseStatusException(BAD_REQUEST);</span>
+<span class="fc" id="L135">        return value;</span>
+    }
+
+    private void changed(int rows) {
+<span class="fc bfc" id="L139" title="All 2 branches covered.">        if (rows!=1) throw new ResponseStatusException(NOT_FOUND);</span>
+<span class="fc" id="L140">    }</span>
+
+    private OffsetDateTime time(Change c) {
+<span class="pc bpc" id="L143" title="3 of 6 branches missed.">        if (c.time==null || c.time.getYear()&lt;1900 || c.time.getYear()&gt;2200)</span>
+<span class="nc" id="L144">            throw new ResponseStatusException(BAD_REQUEST);</span>
+<span class="fc" id="L145">        return c.time.withSecond(0).withNano(0).atZone(MOSCOW).toOffsetDateTime();</span>
+    }
+
+    private Long medicine(long user,Change c) {
+<span class="fc" id="L149">        String name=field(c.name,100,true), type=field(c.type,30,true), desc=field(c.description,2000,false);</span>
+<span class="pc bpc" id="L150" title="1 of 4 branches missed.">        if (c.id==null || &quot;course&quot;.equals(c.action)) return db.queryForObject(&quot;&quot;&quot;</span>
+            INSERT INTO medications(user_id,name,type,description) VALUES(?,?,?,?) RETURNING medication_id
+<span class="fc" id="L152">            &quot;&quot;&quot;,Long.class,user,name,type,desc);</span>
+<span class="fc" id="L153">        courses.checkType(user,c.id,type);</span>
+<span class="fc" id="L154">        changed(db.update(&quot;UPDATE medications SET name=?,type=?,description=? WHERE medication_id=? AND user_id=?&quot;,</span>
+<span class="fc" id="L155">                name,type,desc,c.id,user));</span>
+<span class="fc" id="L156">        return c.id;</span>
+    }
+
+    private Long visit(long user,Change c) {
+<span class="fc" id="L160">        String doctor=field(c.specialist,100,true), clinic=field(c.institution,150,false);</span>
+<span class="fc" id="L161">        String reason=field(c.reason,1000,false), diagnosis=field(c.diagnosis,1000,false), note=field(c.note,2000,false);</span>
+<span class="fc" id="L162">        OffsetDateTime date=time(c);</span>
+<span class="fc bfc" id="L163" title="All 2 branches covered.">        if (c.id==null) return db.queryForObject(&quot;&quot;&quot;</span>
+            INSERT INTO doctor_visits(user_id,visit_datetime,specialist,institution,reason,diagnosis,additional_info)
+            VALUES(?,?,?,?,?,?,?) RETURNING visit_id
+<span class="fc" id="L166">            &quot;&quot;&quot;,Long.class,user,date,doctor,clinic,reason,diagnosis,note);</span>
+<span class="fc" id="L167">        changed(db.update(&quot;&quot;&quot;</span>
+            UPDATE doctor_visits SET visit_datetime=?,specialist=?,institution=?,reason=?,diagnosis=?,additional_info=?,
+             status=CASE WHEN visit_datetime&lt;&gt;? THEN 'planned' ELSE status END
+            WHERE visit_id=? AND user_id=? AND status&lt;&gt;'moved'
+<span class="fc" id="L171">            &quot;&quot;&quot;,date,doctor,clinic,reason,diagnosis,note,date,c.id,user));</span>
+<span class="fc" id="L172">        return c.id;</span>
+    }
+
+    // Разовый приём — однодневный курс с одним временем.
+    private Long schedule(long user,Change c) {
+<span class="fc" id="L177">        OffsetDateTime date=time(c);</span>
+<span class="pc bpc" id="L178" title="3 of 6 branches missed.">        if (c.dose==null || c.dose.signum()&lt;=0 || c.dose.scale()&gt;2 ||</span>
+<span class="pc bpc" id="L179" title="1 of 2 branches missed.">                c.dose.compareTo(new BigDecimal(&quot;99999999.99&quot;))&gt;0) throw new ResponseStatusException(BAD_REQUEST);</span>
+<span class="fc" id="L180">        this.courses.checkMedicine(user,c.id,c.unit);</span>
+<span class="fc" id="L181">        var courses=db.queryForList(&quot;&quot;&quot;</span>
+            INSERT INTO medication_courses(user_id,medication_id,dosage,dosage_unit,intake_times,start_date,
+                periodicity,duration_type,duration_days,end_date)
+            SELECT user_id,medication_id,?,?,ARRAY[?::time],?,'daily','days',1,?
+            FROM medications WHERE medication_id=? AND user_id=? RETURNING course_id
+<span class="fc" id="L186">            &quot;&quot;&quot;,Long.class,c.dose,field(c.unit,20,true),date.toLocalTime(),date.toLocalDate(),date.toLocalDate(),c.id,user);</span>
+<span class="fc" id="L187">        changed(courses.size());</span>
+<span class="fc" id="L188">        return db.queryForObject(&quot;INSERT INTO intake_marks(course_id,planned_at) VALUES(?,?) RETURNING intake_id&quot;,</span>
+<span class="fc" id="L189">                Long.class,courses.get(0),date);</span>
+    }
+
+    private Long mark(long user,Change c) {
+<span class="fc bfc" id="L193" title="All 2 branches covered.">        if(&quot;taken&quot;.equals(c.status))courses.checkStock(user,c.id);</span>
+<span class="pc bpc" id="L194" title="1 of 4 branches missed.">        if (!&quot;taken&quot;.equals(c.status) &amp;&amp; !&quot;missed&quot;.equals(c.status)) throw new ResponseStatusException(BAD_REQUEST);</span>
+<span class="fc" id="L195">        changed(db.update(&quot;&quot;&quot;</span>
+            UPDATE intake_marks i SET status=?,postponed_until=NULL,actual_at=CASE WHEN ?='taken' THEN now() END,reviewed_at=now()
+            FROM medication_courses c WHERE i.course_id=c.course_id AND c.user_id=? AND i.intake_id=?
+              AND i.planned_at&lt;=now()
+<span class="fc" id="L199">            &quot;&quot;&quot;,c.status,c.status,user,c.id));</span>
+<span class="fc" id="L200">        return c.id;</span>
+    }
+
+    private Long result(long user,Change c) {
+<span class="pc bpc" id="L204" title="1 of 4 branches missed.">        if (!&quot;attended&quot;.equals(c.status) &amp;&amp; !&quot;missed&quot;.equals(c.status)) throw new ResponseStatusException(BAD_REQUEST);</span>
+<span class="fc" id="L205">        changed(db.update(&quot;&quot;&quot;</span>
+            UPDATE doctor_visits SET status=? WHERE user_id=? AND visit_id=? AND status&lt;&gt;'moved' AND visit_datetime&lt;=now()
+<span class="fc" id="L207">            &quot;&quot;&quot;,c.status,user,c.id));</span>
+<span class="fc" id="L208">        return c.id;</span>
+    }
+
+    private Long remove(long user,Change c) {
+<span class="fc bfc" id="L212" title="All 2 branches covered.">        if (&quot;deleteMedicine&quot;.equals(c.action)) {</span>
+<span class="fc bfc" id="L213" title="All 2 branches covered.">            if (Boolean.TRUE.equals(db.queryForObject(&quot;&quot;&quot;</span>
+                SELECT EXISTS(SELECT 1 FROM medication_courses WHERE user_id=? AND medication_id=?)
+<span class="fc" id="L215">                &quot;&quot;&quot;,Boolean.class,user,c.id))) throw new ResponseStatusException(CONFLICT);</span>
+<span class="fc" id="L216">            changed(db.update(&quot;DELETE FROM medications WHERE medication_id=? AND user_id=?&quot;,c.id,user));</span>
+<span class="fc bfc" id="L217" title="All 2 branches covered.">        } else if (&quot;deleteVisit&quot;.equals(c.action)) {</span>
+<span class="fc" id="L218">            db.update(&quot;UPDATE medication_courses SET instructions=NULL,prescribed_at=NULL WHERE user_id=? AND visit_id=?&quot;,user,c.id);</span>
+<span class="fc" id="L219">            changed(db.update(&quot;DELETE FROM doctor_visits WHERE visit_id=? AND user_id=?&quot;,c.id,user));</span>
+        } else {
+<span class="fc" id="L221">            changed(db.update(&quot;&quot;&quot;</span>
+                DELETE FROM medication_courses c USING intake_marks i
+                WHERE c.course_id=i.course_id AND i.intake_id=? AND c.user_id=? AND c.duration_days=1
+                  AND cardinality(c.intake_times)=1 AND c.visit_id IS NULL
+                  AND NOT EXISTS(SELECT 1 FROM intake_marks sibling WHERE sibling.course_id=c.course_id
+                    AND sibling.intake_id&lt;&gt;i.intake_id)
+<span class="fc" id="L227">                &quot;&quot;&quot;,c.id,user));</span>
+        }
+<span class="fc" id="L229">        return c.id;</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.14.202510111229</span></div></body></html>
