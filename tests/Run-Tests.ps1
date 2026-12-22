@@ -1,9 +1,9 @@
 #requires -Version 7.0
 param(
   [string]$Device='emulator-5554',
-  [string]$PgBin="$env:LOCALAPPDATA\MedCardDev\backup-local-20261215\pg\bin",
+  [string]$PgBin="$PSScriptRoot\..\..\..\MedCard-server\.local\pg\bin",
   [string]$Sdk="$env:LOCALAPPDATA\Android\Sdk",
-  [string]$Jdk="D:\андроедстудео\jbr",
+  [string]$Jdk="$HOME\.gradle\jdks\jetbrains_s_r_o_-21-amd64-windows.2",
   [switch]$NoAndroid
 )
 $ErrorActionPreference='Stop'
@@ -20,8 +20,8 @@ foreach($port in 55457,18765){
 $t=Join-Path $env:LOCALAPPDATA ('MedCardDev\run07-'+[guid]::NewGuid().ToString('N'))
 New-Item $t,"$t\android","$t\android\app","$t\server" -ItemType Directory|Out-Null
 Write-Host "Результаты в $t"
-$android="$root\MedCard"
-$server="$root\MedCard-cloud"
+$android=$root
+$server=[IO.Path]::GetFullPath((Join-Path $root "..\..\MedCard-server"))
 Copy-Item "$android\gradle","$android\gradle.properties","$android\gradlew.bat","$android\build.gradle","$android\settings.gradle" "$t\android" -Recurse
 Copy-Item "$android\app\src" "$t\android\app" -Recurse
 Copy-Item "$server\src","$server\build.gradle","$server\settings.gradle" "$t\server" -Recurse

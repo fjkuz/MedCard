@@ -1,3 +1,5 @@
+package ru.practice.medcard;
+
 import android.app.Instrumentation;
 import android.content.Intent;
 import android.graphics.Bitmap;
@@ -8,14 +10,6 @@ import androidx.lifecycle.ViewModelProvider;
 import java.io.FileOutputStream;
 import java.time.LocalDate;
 import static ru.practice.medcard.HomeViewModel.Tab;
-
-import ru.practice.medcard.AuthRepository;
-import ru.practice.medcard.AuthViewModel;
-import ru.practice.medcard.BuildConfig;
-import ru.practice.medcard.HomeViewModel;
-import ru.practice.medcard.MainActivity;
-import ru.practice.medcard.R;
-import ru.practice.medcard.RecordsModel;
 
 /** Изолированный тест навигации. Выполняется только из отдельного androidTest APK. */
 public class NavigationTest extends Instrumentation {
@@ -322,9 +316,12 @@ public class NavigationTest extends Instrumentation {
         check(tile!=null && tile.getHeight()>0 && tile.isShown(),"visible course tile");
         ui(()->{View v=tile;while(!v.isClickable())v=(View)v.getParent();v.performClick();});
         check(state.records.kind.equals("courses"),"course tile open");
-        sendKeyDownUpSync(android.view.KeyEvent.KEYCODE_BACK);
+        ui(() -> activity.getOnBackPressedDispatcher().onBackPressed());
         waitForIdleSync();
-        check(state.courses && activity.findViewById(R.id.rows).getVisibility()==View.VISIBLE,"course list");
+        ui(() -> {
+            View rows = activity.findViewById(R.id.rows);
+            check(state.courses && rows != null && rows.getVisibility() == View.VISIBLE, "course list");
+        });
         tab(Tab.JOURNAL);
         ui(()->{state.records.reviewOnLoad=true;state.records.send(auth.token(),null,state);});
         settle();

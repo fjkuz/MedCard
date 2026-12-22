@@ -27,7 +27,7 @@ exit /b
 "%adb%" -s %phone% shell input keyevent 82
 "%adb%" -s %phone% shell pm path ru.practice.medcard | findstr "package:" >nul
 if errorlevel 1 (
- "%adb%" -s %phone% install -r "%~dp0MedCard\MedCard-cloud.apk" || goto fail
+ "%adb%" -s %phone% install -r "%~dp0MedCard.apk" || goto fail
 )
 "%adb%" -s %phone% shell am start -W -n ru.practice.medcard/.MainActivity || goto fail
 exit /b 0
