@@ -35,4 +35,3 @@ pwsh -File .\tests\Run-Tests.ps1 -NoAndroid
 - [Архивный отчёт Gradle](tests/protocols/Gradle/index.html)
 - [Отчёт JaCoCo](tests/protocols/JaCoCo/index.html)
 
-Приложение и сервер принимают пароли длиной от 8 до 50 символов включительно.
